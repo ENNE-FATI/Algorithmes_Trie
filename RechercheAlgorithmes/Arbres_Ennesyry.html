@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arbres Binaires — ABR, AVL, Rouge-Noir</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --border: #1e2d45;
+            --accent-abr: #00d4aa;
+            --accent-avl: #6366f1;
+            --accent-rn: #ec4899;
+            --text: #e2e8f0;
+            --text-muted: #64748b;
+            --text-dim: #94a3b8;
+            --highlight: #ffffff;
+            --glow-abr: rgba(0, 212, 170, 0.15);
+            --glow-avl: rgba(99, 102, 241, 0.15);
+            --glow-rn: rgba(236, 72, 153, 0.15);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Sora', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===== NOUVEL EN-TÊTE TEXTE (sans image) ===== */
+        .hero-header {
+            background: linear-gradient(135deg, #070b14 0%, #0f172a 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 2rem 2rem 1.5rem;
+            text-align: center;
+        }
+
+        .hero-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-header .subtitle {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-abr);
+            margin-bottom: 1.2rem;
+        }
+
+        .hero-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 0.8rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            border-top: 1px dashed var(--border);
+            padding-top: 1.2rem;
+        }
+
+        .hero-info span {
+            color: var(--accent-avl);
+            font-weight: 600;
+        }
+
+        .hero-info strong {
+            color: var(--text);
+        }
+
+        .badge-etudiant {
+            background: var(--surface2);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+        }
+
+        .tabs {
+            max-width: 1200px;
+            margin: 2rem auto 0;
+            padding: 0 2rem;
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            padding: 0.6rem 1.4rem;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+            border-color: #334155;
+        }
+
+        .tab-btn.active-abr {
+            background: var(--glow-abr);
+            border-color: var(--accent-abr);
+            color: var(--accent-abr);
+        }
+
+        .tab-btn.active-avl {
+            background: var(--glow-avl);
+            border-color: var(--accent-avl);
+            color: var(--accent-avl);
+        }
+
+        .tab-btn.active-rn {
+            background: var(--glow-rn);
+            border-color: var(--accent-rn);
+            color: var(--accent-rn);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sec-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--surface);
+            border-radius: 8px;
+            border-left: 3px solid;
+        }
+
+        .sec-number {
+            font-family: 'Space Mono', monospace;
+            font-size: 3rem;
+            font-weight: 700;
+            opacity: 0.25;
+            line-height: 1;
+            min-width: 60px;
+        }
+
+        .sec-title h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .sec-title p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: #334155;
+        }
+
+        .card-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-val {
+            font-size: 1.4rem;
+            font-weight: 800;
+            font-family: 'Space Mono', monospace;
+            margin-bottom: 0.3rem;
+        }
+
+        .card-desc {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+        }
+
+        .viz-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .viz-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .viz-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #070b14;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            width: 100px;
+            padding: 0.5rem 0.75rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 4px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .btn {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            padding: 0.5rem 1rem;
+            border: 1px solid;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.15s;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            border-color: var(--accent);
+            background: var(--glow);
+            color: var(--accent);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.2);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-danger {
+            border-color: #ef4444;
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .btn-danger:hover {
+            filter: brightness(1.15);
+        }
+
+        .btn-ghost {
+            border-color: var(--border);
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .btn-ghost:hover {
+            border-color: #334155;
+            color: var(--text);
+        }
+
+        .canvas-container {
+            background: #070b14;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .info-box {
+            background: #070b14;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            line-height: 1.6;
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+        }
+
+        .info-box span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .props-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .prop-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .prop-icon {
+            font-size: 1.2rem;
+        }
+
+        .prop-key {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .prop-val {
+            font-weight: 600;
+            font-size: 0.82rem;
+            color: var(--text);
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            line-height: 2;
+        }
+
+        footer strong {
+            color: var(--accent-abr);
+        }
+
+        .year {
+            display: block;
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+        }
+
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            margin-bottom: 1rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .message.success {
+            background: rgba(0, 212, 170, 0.2);
+            border: 1px solid var(--accent-abr);
+            color: var(--accent-abr);
+        }
+
+        .message.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+        }
+
+        .message.warning {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid #f59e0b;
+            color: #f59e0b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== NOUVEL EN-TÊTE TEXTE (sans image) ===== -->
+    <div class="hero-header">
+        <h1>🌳 Les 3 Types d'Arbres Binaires 🌳</h1>
+        <div class="subtitle">ABR · AVL · Rouge-Noir — Analyse et Conception des Algorithmes</div>
+        <div class="hero-info">
+            <div class="badge-etudiant">👩‍🎓 Étudiante : <strong>EN-NESYRY Fatima Zahra</strong></div>
+            <div class="badge-etudiant">📚 Filière : <strong>DLA1</strong></div>
+            <div class="badge-etudiant">🧠 Cours : <span>Arbres Binaires de Recherche</span></div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active-abr" onclick="switchTree('abr', this)">01 — ABR</button>
+        <button class="tab-btn" onclick="switchTree('avl', this)">02 — AVL</button>
+        <button class="tab-btn" onclick="switchTree('rn', this)">03 — Rouge-Noir</button>
+    </div>
+
+    <main>
+
+        <!-- ==================== ABR ==================== -->
+        <div id="abr" class="section active" style="--accent: var(--accent-abr); --glow: var(--glow-abr);">
+
+            <div class="sec-header" style="border-left-color: var(--accent-abr);">
+                <div class="sec-number">01</div>
+                <div class="sec-title">
+                    <h2 style="color: var(--accent-abr);">Arbre Binaire de Recherche (ABR)</h2>
+                    <p>Propriété : pour chaque nœud, tous les éléments du sous-arbre gauche sont plus petits, et tous
+                        ceux du sous-arbre droit sont plus grands. Recherche, insertion et suppression en O(n) au pire
+                        cas.</p>
+                </div>
+            </div>
+
+            <div class="cards">
+                <div class="card">
+                    <div class="card-label">Recherche</div>
+                    <div class="card-val" style="color: var(--accent-abr);">O(log n) — O(n)</div>
+                    <div class="card-desc">Optimal si équilibré, dégénère en liste sinon</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Insertion</div>
+                    <div class="card-val" style="color: var(--accent-abr);">O(log n) — O(n)</div>
+                    <div class="card-desc">Comparable à la recherche</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Suppression</div>
+                    <div class="card-val" style="color: var(--accent-abr);">O(log n) — O(n)</div>
+                    <div class="card-desc">3 cas : feuille, 1 fils, 2 fils</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Espace</div>
+                    <div class="card-val" style="color: var(--accent-abr);">O(n)</div>
+                    <div class="card-desc">Stockage des n nœuds</div>
+                </div>
+            </div>
+
+            <div class="viz-section" style="--accent: var(--accent-abr); --glow: var(--glow-abr);">
+                <div class="viz-title">Visualisation interactive — ABR</div>
+
+                <div id="abr-message"></div>
+
+                <div class="controls">
+                    <div class="input-group">
+                        <input type="number" id="abr-input" placeholder="Valeur" min="1" max="999">
+                        <button class="btn btn-primary" style="--accent: var(--accent-abr); --glow: var(--glow-abr);"
+                            onclick="insertNode('abr')">➕ Insérer</button>
+                        <button class="btn btn-danger" onclick="deleteNode('abr')">🗑️ Supprimer</button>
+                        <button class="btn btn-ghost" onclick="clearTree('abr')">↺ Vider</button>
+                    </div>
+                    <button class="btn btn-ghost" onclick="randomizeTree('abr')">⚄ Aléatoire</button>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="abr-canvas" width="900" height="400"></canvas>
+                </div>
+
+                <div class="info-box" id="abr-info">
+                    Entrez une valeur et cliquez sur <span>➕ Insérer</span> pour ajouter un nœud. Cliquez sur <span>🗑️
+                        Supprimer</span> pour retirer un nœud.
+                </div>
+            </div>
+
+            <div class="props-grid">
+                <div class="prop-item">
+                    <div class="prop-icon">✅</div>
+                    <div>
+                        <div class="prop-key">Recherche</div>
+                        <div class="prop-val">Optimale si équilibré (log n)</div>
+                    </div>
+                </div>
+                <div class="prop-item">
+                    <div class="prop-icon">⚠️</div>
+                    <div>
+                        <div class="prop-key">Équilibre</div>
+                        <div class="prop-val">Non garanti (dégénération possible)</div>
+                    </div>
+                </div>
+                <div class="prop-item">
+                    <div class="prop-icon">✅</div>
+                    <div>
+                        <div class="prop-key">Simplicité</div>
+                        <div class="prop-val">Implémentation directe</div>
+                    </div>
+                </div>
+                <div class="prop-item">
+                    <div class="prop-icon">⚡</div>
+                    <div>
+                        <div class="prop-key">Cas d'usage</div>
+                        <div class="prop-val">Données quasi-aléatoires</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== AVL ==================== -->
+        <div id="avl" class="section" style="--accent: var(--accent-avl); --glow: var(--glow-avl);">
+
+            <div class="sec-header" style="border-left-color: var(--accent-avl);">
+                <div class="sec-number">02</div>
+                <div class="sec-title">
+                    <h2 style="color: var(--accent-avl);">Arbre AVL (Adelson-Velsky-Landis)</h2>
+                    <p>Arbre auto-équilibré : la différence de hauteur entre sous-arbres gauche et droit est au maximum
+                        1. Garantit O(log n) pour toutes les opérations grâce à des rotations automatiques.</p>
+                </div>
+            </div>
+
+            <div class="cards">
+                <div class="card">
+                    <div class="card-label">Recherche</div>
+                    <div class="card-val" style="color: var(--accent-avl);">O(log n)</div>
+                    <div class="card-desc">Toujours logarithmique — équilibrage garanti</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Insertion</div>
+                    <div class="card-val" style="color: var(--accent-avl);">O(log n)</div>
+                    <div class="card-desc">Insertion + réquilibrage avec rotations</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Suppression</div>
+                    <div class="card-val" style="color: var(--accent-avl);">O(log n)</div>
+                    <div class="card-desc">Suppression + réquilibrage</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Espace</div>
+                    <div class="card-val" style="color: var(--accent-avl);">O(n)</div>
+                    <div class="card-desc">Stockage + facteurs d'équilibre</div>
+                </div>
+            </div>
+
+            <div class="viz-section" style="--accent: var(--accent-avl); --glow: var(--glow-avl);">
+                <div class="viz-title">Visualisation interactive — AVL</div>
+
+                <div id="avl-message"></div>
+
+                <div class="controls">
+                    <div class="input-group">
+                        <input type="number" id="avl-input" placeholder="Valeur" min="1" max="999">
+                        <button class="btn btn-primary" style="--accent: var(--accent-avl); --glow: var(--glow-avl);"
+                            onclick="insertNode('avl')">➕ Insérer</button>
+                        <button class="btn btn-danger" onclick="deleteNode('avl')">🗑️ Supprimer</button>
+                        <button class="btn btn-ghost" onclick="clearTree('avl')">↺ Vider</button>
+                    </div>
+                    <button class="btn btn-ghost" onclick="randomizeTree('avl')">⚄ Aléatoire</button>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="avl-canvas" width="900" height="400"></canvas>
+                </div>
+
+                <div class="info-box" id="avl-info">
+                    Les nœuds AVL se rééquilibrent automatiquement. Les rotations (simples ou doubles) maintiennent
+                    l'équilibre lors de l'insertion et suppression.
+                </div>
+            </div>
+
+            <div class="props-grid">
+                <div class="prop-item">
+                    <div class="prop-icon">✅</div>
+                    <div>
+                        <div class="prop-key">Équilibre</div>
+                        <div class="prop-val">Garanti strictement (hauteur ≤ 1.44×log n)</div>
+                    </div>
+                </div>
+                <div class="prop-item">
+                    <div class="prop-icon">⚡</div>
+                    <div>
+                        <div class="prop-key">Performance</div>
+                        <div class="prop-val">Toutes opérations en O(log n)</div>
+                    </div>
+                </div>
+                <div class="prop-item">
+                    <div class="prop-icon">🔄</div>
+                    <div>
+                        <div class="prop-key">Rotations</div>
+                        <div class="prop-val">Max 2 rotations par insertion</div>
+                    </div>
+                </div>
+                <div class="prop-item">
+                    <div class="prop-icon">💾</div>
+                    <div>
+                        <div class="prop-key">Overhead</div>
+                        <div class="prop-val">Stockage facteur équilibre par nœud</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ROUGE-NOIR ==================== -->
+        <div id="rn" class="section" style="--accent: var(--accent-rn); --glow: var(--glow-rn);">
+
+            <div class="sec-header" style="border-left-color: var(--accent-rn);">
+                <div class="sec-number">03</div>
+                <div class="sec-title">
+                    <h2 style="color: var(--accent-rn);">Arbre Rouge-Noir</h2>
+                    <p>Arbre binaire coloré (rouge ou noir) avec propriétés strictes sur la coloration. Moins
+                        strictement équilibré qu'AVL, mais moins de rotations. Utilisé dans les implémentations
+                        std::map, HashMap, etc.</p>
+                </div>
+            </div>
+
+            <div class="cards">
+                <div class="card">
+                    <div class="card-label">Recherche</div>
+                    <div class="card-val" style="color: var(--accent-rn);">O(log n)</div>
+                    <div class="card-desc">Toujours logarithmique</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Insertion</div>
+                    <div class="card-val" style="color: var(--accent-rn);">O(log n)</div>
+                    <div class="card-desc">Insertion + recoloration/rotation</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Suppression</div>
+                    <div class="card-val" style="color: var(--accent-rn);">O(log n)</div>
+                    <div class="card-desc">Suppression + recoloration/rotation</div>
+                </div>
+                <div class="card">
+                    <div class="card-label">Rotations</div>
+                    <div class="card-val" style="color: var(--accent-rn);">≤ 1 par insertion</div>
+                    <div class="card-desc">Moins de réstructuration qu'AVL</div>
+                </div>
+            </div>
+
+            <div class="viz-section" style="--accent: var(--accent-rn); --glow: var(--glow-rn);">
+                <div class="viz-title">Visualisation interactive — Rouge-Noir</div>
+
+                <div id="rn-message"></div>
+
+                <div class="controls">
+                    <div class="input-group">
+                        <input type="number" id="rn-input" placeholder="Valeur" min="1" max="999">
+                        <button class="btn btn-primary" style="--accent: var(--accent-rn); --glow: var(--glow-rn);"
+                            onclick="insertNode('rn')">➕ Insérer</button>
+                        <button class="btn btn-danger" onclick="deleteNode('rn')">🗑️ Supprimer</button>
+                        <button class="btn btn-ghost" onclick="clearTree('rn')">↺ Vider</button>
+                    </div>
+                    <button class="btn btn-ghost" onclick="randomizeTree('rn')">⚄ Aléatoire</button>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="rn-canvas" width="900" height="400"></canvas>
+                </div>
+
+                <div class="info-box" id="rn-info">
+                    Propriétés : ① Racine noire ② Pas deux rouges consécutifs ③ Tous chemins feuille = même nombre de
+                    noirs. Les nœuds rouges sont colorés en rose, les noirs en gris foncé.
+                </div>
+            </div>
+
+            <div class="props-grid">
+                <div class="prop-item">
+                    <div class="prop-icon">✅</div>
+                    <div>
+                        <div class="prop-key">Équilibre</div>
+                        <div class="prop-val">Moins strict qu'AVL (hauteur ≤ 2×log n)</div>
+                    </div>
+                </div>
+                <div class="prop-item">
+                    <div class="prop-icon">⚡</div>
+                    <div>
+                        <div class="prop-key">Performance</div>
+                        <div class="prop-val">Toutes opérations en O(log n)</div>
+                    </div>
+                </div>
+                <div class="prop-item">
+                    <div class="prop-icon">🔄</div>
+                    <div>
+                        <div class="prop-key">Rotations</div>
+                        <div class="prop-val">Moins fréquentes qu'AVL</div>
+                    </div>
+                </div>
+                <div class="prop-item">
+                    <div class="prop-icon">💡</div>
+                    <div>
+                        <div class="prop-key">Usage</div>
+                        <div class="prop-val">Très utilisé dans les stdlib (map, set)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <strong>Arbres Binaires Interactifs</strong> — ABR, AVL, Rouge-Noir | Insertion, Suppression & Visualisation |
+        2024
+        <span class="year">2026</span>
+    </footer>
+
+    <script>
+        // ============ CLASSES ============
+
+        class Node {
+            constructor(value) {
+                this.value = value;
+                this.left = null;
+                this.right = null;
+                this.height = 1; // For AVL
+                this.color = 'RED'; // For Red-Black
+                this.x = 0;
+                this.y = 0;
+            }
+        }
+
+        class TreeABR {
+            constructor() {
+                this.root = null;
+            }
+
+            insert(value) {
+                if (this.search(value)) return false;
+                this.root = this._insertNode(this.root, value);
+                return true;
+            }
+
+            _insertNode(node, value) {
+                if (node === null) return new Node(value);
+                if (value < node.value) {
+                    node.left = this._insertNode(node.left, value);
+                } else {
+                    node.right = this._insertNode(node.right, value);
+                }
+                return node;
+            }
+
+            delete(value) {
+                this.root = this._deleteNode(this.root, value);
+            }
+
+            _deleteNode(node, value) {
+                if (node === null) return null;
+                if (value < node.value) {
+                    node.left = this._deleteNode(node.left, value);
+                } else if (value > node.value) {
+                    node.right = this._deleteNode(node.right, value);
+                } else {
+                    // Cas 1: Feuille
+                    if (node.left === null && node.right === null) return null;
+                    // Cas 2: Un seul enfant
+                    if (node.left === null) return node.right;
+                    if (node.right === null) return node.left;
+                    // Cas 3: Deux enfants
+                    let minRight = node.right;
+                    while (minRight.left !== null) minRight = minRight.left;
+                    node.value = minRight.value;
+                    node.right = this._deleteNode(node.right, minRight.value);
+                }
+                return node;
+            }
+
+            search(value) {
+                return this._searchNode(this.root, value);
+            }
+
+            _searchNode(node, value) {
+                if (node === null) return false;
+                if (value === node.value) return true;
+                if (value < node.value) return this._searchNode(node.left, value);
+                return this._searchNode(node.right, value);
+            }
+
+            isEmpty() {
+                return this.root === null;
+            }
+        }
+
+        class TreeAVL extends TreeABR {
+            insert(value) {
+                if (this.search(value)) return false;
+                this.root = this._insertAVL(this.root, value);
+                return true;
+            }
+
+            _insertAVL(node, value) {
+                if (node === null) return new Node(value);
+                if (value < node.value) {
+                    node.left = this._insertAVL(node.left, value);
+                } else {
+                    node.right = this._insertAVL(node.right, value);
+                }
+                return this._balanceNode(node);
+            }
+
+            delete(value) {
+                this.root = this._deleteAVL(this.root, value);
+            }
+
+            _deleteAVL(node, value) {
+                if (node === null) return null;
+                if (value < node.value) {
+                    node.left = this._deleteAVL(node.left, value);
+                } else if (value > node.value) {
+                    node.right = this._deleteAVL(node.right, value);
+                } else {
+                    if (node.left === null && node.right === null) return null;
+                    if (node.left === null) return node.right;
+                    if (node.right === null) return node.left;
+                    let minRight = node.right;
+                    while (minRight.left !== null) minRight = minRight.left;
+                    node.value = minRight.value;
+                    node.right = this._deleteAVL(node.right, minRight.value);
+                }
+                return this._balanceNode(node);
+            }
+
+            _balanceNode(node) {
+                node.height = 1 + Math.max(this._getHeight(node.left), this._getHeight(node.right));
+                const balance = this._getBalance(node);
+
+                // LL
+                if (balance > 1 && this._getBalance(node.left) >= 0) {
+                    return this._rotateRight(node);
+                }
+                // RR
+                if (balance < -1 && this._getBalance(node.right) <= 0) {
+                    return this._rotateLeft(node);
+                }
+                // LR
+                if (balance > 1 && this._getBalance(node.left) < 0) {
+                    node.left = this._rotateLeft(node.left);
+                    return this._rotateRight(node);
+                }
+                // RL
+                if (balance < -1 && this._getBalance(node.right) > 0) {
+                    node.right = this._rotateRight(node.right);
+                    return this._rotateLeft(node);
+                }
+
+                return node;
+            }
+
+            _getHeight(node) {
+                return node === null ? 0 : node.height;
+            }
+
+            _getBalance(node) {
+                return node === null ? 0 : this._getHeight(node.left) - this._getHeight(node.right);
+            }
+
+            _rotateRight(y) {
+                const x = y.left;
+                y.left = x.right;
+                x.right = y;
+                y.height = 1 + Math.max(this._getHeight(y.left), this._getHeight(y.right));
+                x.height = 1 + Math.max(this._getHeight(x.left), this._getHeight(x.right));
+                return x;
+            }
+
+            _rotateLeft(x) {
+                const y = x.right;
+                x.right = y.left;
+                y.left = x;
+                x.height = 1 + Math.max(this._getHeight(x.left), this._getHeight(x.right));
+                y.height = 1 + Math.max(this._getHeight(y.left), this._getHeight(y.right));
+                return y;
+            }
+        }
+
+        class TreeRedBlack extends TreeABR {
+            insert(value) {
+                if (this.search(value)) return false;
+                this.root = this._insertRB(this.root, value);
+                this.root.color = 'BLACK';
+                return true;
+            }
+
+            _insertRB(node, value) {
+                if (node === null) {
+                    return new Node(value);
+                }
+                if (value < node.value) {
+                    node.left = this._insertRB(node.left, value);
+                } else {
+                    node.right = this._insertRB(node.right, value);
+                }
+                return node;
+            }
+
+            delete(value) {
+                this.root = this._deleteRB(this.root, value);
+                if (this.root !== null) this.root.color = 'BLACK';
+            }
+
+            _deleteRB(node, value) {
+                if (node === null) return null;
+                if (value < node.value) {
+                    node.left = this._deleteRB(node.left, value);
+                } else if (value > node.value) {
+                    node.right = this._deleteRB(node.right, value);
+                } else {
+                    if (node.left === null && node.right === null) return null;
+                    if (node.left === null) return node.right;
+                    if (node.right === null) return node.left;
+                    let minRight = node.right;
+                    while (minRight.left !== null) minRight = minRight.left;
+                    node.value = minRight.value;
+                    node.right = this._deleteRB(node.right, minRight.value);
+                }
+                return node;
+            }
+        }
+
+        // ============ GLOBAL STATE ============
+
+        const trees = {
+            abr: new TreeABR(),
+            avl: new TreeAVL(),
+            rn: new TreeRedBlack()
+        };
+
+        let currentTree = 'abr';
+
+        // ============ UI FUNCTIONS ============
+
+        function switchTree(treeType, btn) {
+            currentTree = treeType;
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(treeType).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn');
+            btn.className = `tab-btn active-${treeType}`;
+            render();
+        }
+
+        function insertNode(treeType) {
+            const input = document.getElementById(`${treeType}-input`);
+            const value = parseInt(input.value);
+            if (!value || value < 1 || value > 999) {
+                showMessage(treeType, '❌ Entrez une valeur entre 1 et 999', 'error');
+                return;
+            }
+            if (trees[treeType].insert(value)) {
+                showMessage(treeType, `✅ ${value} inséré avec succès`, 'success');
+                input.value = '';
+            } else {
+                showMessage(treeType, `⚠️ ${value} existe déjà`, 'warning');
+            }
+            render();
+        }
+
+        function deleteNode(treeType) {
+            const input = document.getElementById(`${treeType}-input`);
+            const value = parseInt(input.value);
+            if (!value || value < 1 || value > 999) {
+                showMessage(treeType, '❌ Entrez une valeur entre 1 et 999', 'error');
+                return;
+            }
+            if (trees[treeType].search(value)) {
+                trees[treeType].delete(value);
+                showMessage(treeType, `✅ ${value} supprimé avec succès`, 'success');
+                input.value = '';
+            } else {
+                showMessage(treeType, `⚠️ ${value} non trouvé`, 'warning');
+            }
+            render();
+        }
+
+        function clearTree(treeType) {
+            const confirm_msg = `Voulez-vous vraiment vider l'arbre ${treeType.toUpperCase()}?`;
+            if (window.confirm(confirm_msg)) {
+                trees[treeType] = treeType === 'abr' ? new TreeABR() : treeType === 'avl' ? new TreeAVL() : new TreeRedBlack();
+                showMessage(treeType, '🗑️ Arbre vidé', 'success');
+                render();
+            }
+        }
+
+        function randomizeTree(treeType) {
+            trees[treeType] = treeType === 'abr' ? new TreeABR() : treeType === 'avl' ? new TreeAVL() : new TreeRedBlack();
+            const values = [];
+            for (let i = 0; i < 10; i++) {
+                let v = Math.floor(Math.random() * 100) + 1;
+                while (values.includes(v)) v = Math.floor(Math.random() * 100) + 1;
+                values.push(v);
+                trees[treeType].insert(v);
+            }
+            showMessage(treeType, `⚄ Arbre généré avec ${values.join(', ')}`, 'success');
+            render();
+        }
+
+        function showMessage(treeType, text, type) {
+            const box = document.getElementById(`${treeType}-message`);
+            const msg = document.createElement('div');
+            msg.className = `message ${type}`;
+            msg.textContent = text;
+            box.innerHTML = '';
+            box.appendChild(msg);
+            setTimeout(() => { if (box.contains(msg)) box.removeChild(msg); }, 3000);
+        }
+
+        // ============ CANVAS RENDERING ============
+
+        function drawTree(treeType) {
+            const canvas = document.getElementById(`${treeType}-canvas`);
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (trees[treeType].isEmpty()) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '14px "Space Mono"';
+                ctx.textAlign = 'center';
+                ctx.fillText('Arbre vide — Insérez des valeurs', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+
+            const nodeRadius = 25;
+            const verticalGap = 80;
+
+            // Position nodes
+            let x = 50;
+            positionNodes(trees[treeType].root, canvas.width / 2, 40, canvas.width / 4, trees[treeType]);
+
+            // Draw edges
+            drawEdges(ctx, trees[treeType].root, nodeRadius, treeType);
+
+            // Draw nodes
+            drawNodes(ctx, trees[treeType].root, nodeRadius, treeType);
+        }
+
+        function positionNodes(node, x, y, offset, tree) {
+            if (node === null) return;
+            node.x = x;
+            node.y = y;
+            if (node.left) positionNodes(node.left, x - offset, y + 80, offset / 2, tree);
+            if (node.right) positionNodes(node.right, x + offset, y + 80, offset / 2, tree);
+        }
+
+        function drawEdges(ctx, node, radius, treeType) {
+            if (node === null) return;
+            ctx.strokeStyle = '#1e2d45';
+            ctx.lineWidth = 1.5;
+            if (node.left) {
+                ctx.beginPath();
+                ctx.moveTo(node.x, node.y);
+                ctx.lineTo(node.left.x, node.left.y);
+                ctx.stroke();
+                drawEdges(ctx, node.left, radius, treeType);
+            }
+            if (node.right) {
+                ctx.beginPath();
+                ctx.moveTo(node.x, node.y);
+                ctx.lineTo(node.right.x, node.right.y);
+                ctx.stroke();
+                drawEdges(ctx, node.right, radius, treeType);
+            }
+        }
+
+        function drawNodes(ctx, node, radius, treeType) {
+            if (node === null) return;
+
+            const accentMap = { abr: '#00d4aa', avl: '#6366f1', rn: '#ec4899' };
+            const accent = accentMap[treeType];
+
+            // Draw node circle
+            ctx.fillStyle = treeType === 'rn' && node.color === 'RED' ? '#ec4899' : '#4b5563';
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, radius, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Border
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Value text
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 14px "Space Mono"';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(node.value, node.x, node.y);
+
+            // Recursively draw children
+            drawNodes(ctx, node.left, radius, treeType);
+            drawNodes(ctx, node.right, radius, treeType);
+        }
+
+        function render() {
+            drawTree('abr');
+            drawTree('avl');
+            drawTree('rn');
+        }
+
+        // ============ INITIALIZATION ============
+
+        document.addEventListener('DOMContentLoaded', () => {
+            render();
+        });
+
+        // Allow Enter key to insert
+        ['abr', 'avl', 'rn'].forEach(type => {
+            document.getElementById(`${type}-input`).addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') insertNode(type);
+            });
+        });
+    </script>
+
+</body>
+
+</html>

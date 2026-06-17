@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithmes de Tri — Insertion · Sélection · Bulles · Fusion · Rapide</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --border: #1e2d45;
+            --accent-insert: #10b981;
+            --accent-select: #f59e0b;
+            --accent-bubble: #ec4899;
+            --accent-merge: #6366f1;
+            --accent-quick: #ef4444;
+            --text: #e2e8f0;
+            --text-muted: #64748b;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Sora', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ===== EN-TÊTE ÉLÉGANT COMME DANS L'IMAGE ===== */
+        .hero-header {
+            background: linear-gradient(135deg, #070b14 0%, #0f172a 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 2rem 2rem 1.5rem;
+            text-align: center;
+        }
+
+        .hero-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+
+        .hero-sub {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            border-top: 1px dashed var(--border);
+            padding-top: 1.2rem;
+        }
+
+        .hero-sub span {
+            color: var(--accent-merge);
+            font-weight: 600;
+        }
+
+        .hero-sub strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .badge-etudiant {
+            background: var(--surface2);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* TABS */
+        .tabs {
+            max-width: 1300px;
+            margin: 2rem auto 0;
+            padding: 0 2rem;
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            padding: 0.6rem 1.4rem;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 40px;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+            border-color: #334155;
+            background: #1a253b;
+        }
+
+        .tab-btn.active-insert {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--accent-insert);
+            color: var(--accent-insert);
+        }
+
+        .tab-btn.active-select {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: var(--accent-select);
+            color: var(--accent-select);
+        }
+
+        .tab-btn.active-bubble {
+            background: rgba(236, 72, 153, 0.15);
+            border-color: var(--accent-bubble);
+            color: var(--accent-bubble);
+        }
+
+        .tab-btn.active-merge {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: var(--accent-merge);
+            color: var(--accent-merge);
+        }
+
+        .tab-btn.active-quick {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: var(--accent-quick);
+            color: var(--accent-quick);
+        }
+
+        main {
+            max-width: 1300px;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* cartes */
+        .info-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 1.2rem 1.8rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .complexity {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background: #1e293b;
+            padding: 0.25rem 0.9rem;
+            border-radius: 40px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .pill span {
+            color: #facc15;
+        }
+
+        .principle {
+            font-size: 0.85rem;
+            color: #cbd5e6;
+            max-width: 500px;
+        }
+
+        /* visualisation */
+        .viz-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .array-container {
+            background: #030712;
+            border-radius: 24px;
+            padding: 1.8rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            min-height: 150px;
+            align-items: center;
+        }
+
+        .array-element {
+            background: #1e293b;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 18px;
+            font-family: 'Space Mono', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            transition: 0.1s ease;
+            border-bottom: 3px solid #3b82f6;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .array-element.compared {
+            background: #f59e0b;
+            color: #0f172a;
+            transform: scale(1.02);
+            border-bottom-color: #f59e0b;
+        }
+
+        .array-element.swapped {
+            background: #10b981;
+            color: white;
+            border-bottom-color: #10b981;
+        }
+
+        .array-element.sorted {
+            background: #2dd4bf;
+            color: #0f172a;
+            border-bottom-color: #14b8a6;
+        }
+
+        .array-element.pivot {
+            background: #ec4899;
+            border-bottom-color: #be185d;
+            box-shadow: 0 0 8px #ec4899;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: center;
+            margin: 1.8rem 0 1rem;
+        }
+
+        button {
+            background: #1e293b;
+            border: 1px solid #334155;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        button.primary {
+            background: #3b82f6;
+            border: none;
+            color: white;
+        }
+
+        button.primary:hover {
+            background: #2563eb;
+        }
+
+        button:hover {
+            background: #334155;
+        }
+
+        input {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 0.5rem 0.8rem;
+            border-radius: 40px;
+            font-family: 'Space Mono', monospace;
+            color: white;
+            width: 90px;
+            text-align: center;
+        }
+
+        .step-buttons {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .code-block {
+            background: #030712;
+            border-radius: 20px;
+            padding: 1rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: #a5f3fc;
+            border: 1px solid #1e293b;
+            margin-top: 1rem;
+            overflow-x: auto;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            text-align: center;
+            padding: 1.8rem;
+            font-size: 0.7rem;
+            color: #475569;
+            font-family: 'Space Mono', monospace;
+        }
+
+        @media (max-width: 700px) {
+            .array-element {
+                width: 50px;
+                height: 50px;
+                font-size: 1rem;
+            }
+
+            .hero-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- EN-TÊTE IDENTIQUE À L'IMAGE MAIS POUR LES TRIE -->
+    <div class="hero-header">
+        <h1>⚡ ALGORITHMES DE TRI ⚡</h1>
+        <div style="font-family: 'Space Mono'; font-size: 0.75rem; color: #60a5fa; margin-top: 0.25rem;">Insertion ·
+            Sélection · Bulles · Fusion · Rapide</div>
+        <div class="hero-sub">
+            <div class="badge-etudiant">👩‍🎓 Étudiante : <strong>EN-NEGRYF Fatima Zahra</strong></div>
+            <div class="badge-etudiant">📚 Filière : <strong>DLA1</strong></div>
+            <div class="badge-etudiant">🧠 Cours : <span>Analyse et Conception des Algorithmes — Tris comparatifs</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active-insert" data-sort="insertion">🔹 TRI INSERTION</button>
+        <button class="tab-btn" data-sort="selection">🎯 TRI SÉLECTION</button>
+        <button class="tab-btn" data-sort="bubbles">🫧 TRI À BULLES</button>
+        <button class="tab-btn" data-sort="merge">🧩 TRI FUSION</button>
+        <button class="tab-btn" data-sort="quick">⚡ TRI RAPIDE</button>
+    </div>
+
+    <main>
+        <!-- INSERTION -->
+        <div id="insertion" class="section active" style="--accent: #10b981;">
+            <div class="info-panel">
+                <div class="complexity">
+                    <div class="pill">📈 Meilleur: <span>O(n)</span></div>
+                    <div class="pill">⚠️ Moyen: <span>O(n²)</span></div>
+                    <div class="pill">🐢 Pire: <span>O(n²)</span></div>
+                    <div class="pill">💾 O(1) espace</div>
+                </div>
+                <div class="principle">✅ Stable, adaptatif. Construit le tri en insérant chaque élément à sa place.
+                    Idéal pour petites données ou quasi-trié.</div>
+            </div>
+            <div class="viz-card">
+                <div class="array-container" id="insertion-array"></div>
+                <div class="controls">
+                    <input type="number" id="insertion-value" placeholder="valeur" min="0" max="99">
+                    <button id="insertion-insert" class="primary">➕ Insérer</button>
+                    <button id="insertion-random">🎲 Aléatoire (6)</button>
+                    <button id="insertion-reset">⟳ Reset</button>
+                </div>
+                <div class="step-buttons">
+                    <button id="insertion-step">⏯️ Pas à pas</button>
+                    <button id="insertion-reset-steps">🔄 Réinitialiser anim</button>
+                </div>
+                <div class="code-block"><strong>🔹 Tri par insertion</strong><br>pour i de 1 à n-1 :<br> clé = T[i]; j =
+                    i-1<br> tant que j≥0 et T[j] > clé : T[j+1]=T[j]; j--<br> T[j+1] = clé</div>
+            </div>
+        </div>
+
+        <!-- SÉLECTION -->
+        <div id="selection" class="section">
+            <div class="info-panel">
+                <div class="complexity">
+                    <div class="pill">📈 Meilleur: <span>O(n²)</span></div>
+                    <div class="pill">⚠️ Moyen: <span>O(n²)</span></div>
+                    <div class="pill">🐢 Pire: <span>O(n²)</span></div>
+                    <div class="pill">💾 O(1) espace</div>
+                </div>
+                <div class="principle">🎯 Non stable mais minimise les échanges (n-1 max). Trouve le minimum et
+                    l'échange avec la première position.</div>
+            </div>
+            <div class="viz-card">
+                <div class="array-container" id="selection-array"></div>
+                <div class="controls"><input type="number" id="selection-value"><button id="selection-insert"
+                        class="primary">➕ Insérer</button><button id="selection-random">🎲 Aléatoire</button><button
+                        id="selection-reset">⟳ Reset</button></div>
+                <div class="step-buttons"><button id="selection-step">⏯️ Étape sélection</button><button
+                        id="selection-reset-steps">🔄 Reset</button></div>
+                <div class="code-block"><strong>🔸 Tri par sélection</strong><br>pour i 0 à n-2 :<br> min_idx = i<br>
+                    pour j i+1 à n-1 : si T[j] < T[min_idx] → min_idx=j<br> échanger T[i] et T[min_idx]</div>
+            </div>
+        </div>
+
+        <!-- BULLES -->
+        <div id="bubbles" class="section">
+            <div class="info-panel">
+                <div class="complexity">
+                    <div class="pill">📈 Meilleur: <span>O(n)</span></div>
+                    <div class="pill">⚠️ Moyen: <span>O(n²)</span></div>
+                    <div class="pill">🐢 Pire: <span>O(n²)</span></div>
+                    <div class="pill">💾 O(1) espace</div>
+                </div>
+                <div class="principle">🫧 Stable, détecte précocement si tableau trié. Fait remonter les grandes valeurs
+                    par échanges successifs.</div>
+            </div>
+            <div class="viz-card">
+                <div class="array-container" id="bubbles-array"></div>
+                <div class="controls"><input type="number" id="bubbles-value"><button id="bubbles-insert"
+                        class="primary">➕ Insérer</button><button id="bubbles-random">🎲 Aléatoire</button><button
+                        id="bubbles-reset">⟳ Reset</button></div>
+                <div class="step-buttons"><button id="bubbles-step">⏯️ Une passe bulle</button><button
+                        id="bubbles-reset-steps">🔄 Reset</button></div>
+                <div class="code-block"><strong>🫧 Tri à bulles optimisé</strong><br>tant que échange:<br> pour j 0 à
+                    n-2:<br> si T[j] > T[j+1] : échanger</div>
+            </div>
+        </div>
+
+        <!-- FUSION -->
+        <div id="merge" class="section">
+            <div class="info-panel">
+                <div class="complexity">
+                    <div class="pill">📈 Meilleur: <span>O(n log n)</span></div>
+                    <div class="pill">⚠️ Moyen: <span>O(n log n)</span></div>
+                    <div class="pill">🐢 Pire: <span>O(n log n)</span></div>
+                    <div class="pill">💾 O(n) mémoire</div>
+                </div>
+                <div class="principle">🧩 Stable, diviser pour régner. Excellent pour listes chaînées et gros volumes.
+                    Θ(n log n) garanti.</div>
+            </div>
+            <div class="viz-card">
+                <div class="array-container" id="merge-array"></div>
+                <div class="controls"><input type="number" id="merge-value"><button id="merge-insert" class="primary">➕
+                        Insérer</button><button id="merge-random">🎲 Aléatoire</button><button id="merge-reset">⟳
+                        Reset</button></div>
+                <div class="step-buttons"><button id="merge-sort-btn" class="primary">🧬 TRIER (fusion
+                        complète)</button><button id="merge-reset-steps">🔄 Reset</button></div>
+                <div class="code-block"><strong>🌀 Tri Fusion (Merge Sort)</strong><br>fusionner(gauche, droite):<br>
+                    comparer et recopier dans l'ordre<br>Complexité Θ(n log n) quel que soit le cas.</div>
+            </div>
+        </div>
+
+        <!-- RAPIDE -->
+        <div id="quick" class="section">
+            <div class="info-panel">
+                <div class="complexity">
+                    <div class="pill">📈 Meilleur: <span>O(n log n)</span></div>
+                    <div class="pill">⚠️ Moyen: <span>O(n log n)</span></div>
+                    <div class="pill">🐢 Pire: <span>O(n²)</span></div>
+                    <div class="pill">💾 O(log n) pile</div>
+                </div>
+                <div class="principle">⚡ Très rapide en pratique, pivot aléatoire évite pire cas. Non stable mais
+                    in-place.</div>
+            </div>
+            <div class="viz-card">
+                <div class="array-container" id="quick-array"></div>
+                <div class="controls"><input type="number" id="quick-value"><button id="quick-insert" class="primary">➕
+                        Insérer</button><button id="quick-random">🎲 Aléatoire</button><button id="quick-reset">⟳
+                        Reset</button></div>
+                <div class="step-buttons"><button id="quick-sort-btn" class="primary">⚡ TRIER (rapide)</button><button
+                        id="quick-reset-steps">🔄 Reset</button></div>
+                <div class="code-block"><strong>🚀 Tri Rapide (Lomuto)</strong><br>choisir pivot (dernier),
+                    partitionner, appels récursifs.</div>
+            </div>
+        </div>
+        <footer>📌 Borne inférieure Ω(n log n) pour tout tri par comparaison — Fusion et Rapide (moyen) sont
+            asymptotiquement optimaux. Insertion et bulles sont O(n) sur données quasi-triées.</footer>
+    </main>
+
+    <script>
+        // ----- Classes de visualisation dynamique -----
+        class SortViz {
+            constructor(containerId) {
+                this.container = document.getElementById(containerId);
+                this.array = [];
+                this.original = [];
+            }
+            setArray(arr) { this.array = [...arr]; this.original = [...arr]; this.render(); }
+            render(highlight = [], swap = [], pivot = -1) {
+                this.container.innerHTML = '';
+                for (let i = 0; i < this.array.length; i++) {
+                    let el = document.createElement('div');
+                    el.className = 'array-element';
+                    if (highlight.includes(i)) el.classList.add('compared');
+                    if (swap.includes(i)) el.classList.add('swapped');
+                    if (pivot === i) el.classList.add('pivot');
+                    el.textContent = this.array[i];
+                    this.container.appendChild(el);
+                }
+                if (this.array.length === 0) this.container.innerHTML = '<div style="padding:1rem;">📭 Tableau vide — insérez des valeurs</div>';
+            }
+            insert(val) { this.array.push(val); this.original = [...this.array]; this.reset(); }
+            randomize(n = 6) { let arr = Array.from({ length: n }, () => Math.floor(Math.random() * 40) + 5); this.setArray(arr); }
+            reset() { this.setArray(this.original); }
+        }
+
+        // Insertion pas à pas
+        class InsertionViz extends SortViz {
+            constructor(id) { super(id); this.i = 1; this.j = 0; this.key = null; this.phase = 'idle'; }
+            resetState() { this.i = 1; this.j = 0; this.key = null; this.phase = 'idle'; this.render(); }
+            step() {
+                if (this.array.length <= 1) return;
+                if (this.phase === 'idle') {
+                    if (this.i >= this.array.length) { alert("✅ Tri terminé !"); this.resetState(); return; }
+                    this.key = this.array[this.i];
+                    this.j = this.i - 1;
+                    this.phase = 'shifting';
+                    this.render([this.j, this.i]);
+                    return;
+                }
+                if (this.phase === 'shifting') {
+                    if (this.j >= 0 && this.array[this.j] > this.key) {
+                        this.array[this.j + 1] = this.array[this.j];
+                        this.j--;
+                        this.render([this.j, this.j + 1]);
+                    } else {
+                        this.array[this.j + 1] = this.key;
+                        this.phase = 'idle';
+                        this.i++;
+                        this.render();
+                    }
+                }
+            }
+            fullSort() { while (this.i < this.array.length) this.step(); }
+        }
+
+        class SelectionViz extends SortViz {
+            constructor(id) { super(id); this.i = 0; this.minPos = 0; this.j = 0; }
+            resetState() { this.i = 0; this.minPos = 0; this.j = 0; this.render(); }
+            step() {
+                if (this.i >= this.array.length - 1) { alert("Tri terminé"); this.resetState(); return; }
+                if (this.j === 0) { this.minPos = this.i; this.j = this.i + 1; }
+                if (this.j < this.array.length) {
+                    this.render([this.j, this.minPos]);
+                    if (this.array[this.j] < this.array[this.minPos]) this.minPos = this.j;
+                    this.j++;
+                } else {
+                    if (this.minPos !== this.i) [this.array[this.i], this.array[this.minPos]] = [this.array[this.minPos], this.array[this.i]];
+                    this.i++;
+                    this.j = 0;
+                    this.render();
+                }
+            }
+            fullSort() { while (this.i < this.array.length - 1) this.step(); }
+        }
+
+        class BubbleViz extends SortViz {
+            constructor(id) { super(id); this.pass = 0; this.idx = 0; this.swapped = false; }
+            resetState() { this.pass = 0; this.idx = 0; this.swapped = false; this.render(); }
+            step() {
+                if (this.pass >= this.array.length - 1) { alert("Tri bulles terminé"); this.resetState(); return; }
+                if (this.idx === 0) this.swapped = false;
+                if (this.idx < this.array.length - 1 - this.pass) {
+                    this.render([this.idx, this.idx + 1]);
+                    if (this.array[this.idx] > this.array[this.idx + 1]) {
+                        [this.array[this.idx], this.array[this.idx + 1]] = [this.array[this.idx + 1], this.array[this.idx]];
+                        this.swapped = true;
+                        this.render([], [this.idx, this.idx + 1]);
+                    }
+                    this.idx++;
+                } else {
+                    if (!this.swapped) { alert("Trié !"); this.resetState(); return; }
+                    this.pass++;
+                    this.idx = 0;
+                    this.render();
+                }
+            }
+            fullSort() { while (this.pass < this.array.length - 1) this.step(); }
+        }
+
+        class MergeViz extends SortViz {
+            async mergeSort(arr) {
+                if (arr.length <= 1) return arr;
+                const mid = Math.floor(arr.length / 2);
+                const left = await this.mergeSort(arr.slice(0, mid));
+                const right = await this.mergeSort(arr.slice(mid));
+                return this.merge(left, right);
+            }
+            merge(L, R) {
+                let res = [], i = 0, j = 0;
+                while (i < L.length && j < R.length) {
+                    if (L[i] <= R[j]) res.push(L[i++]);
+                    else res.push(R[j++]);
+                }
+                return [...res, ...L.slice(i), ...R.slice(j)];
+            }
+            async fullSort() { this.array = await this.mergeSort(this.array); this.original = [...this.array]; this.render(); }
+        }
+
+        class QuickViz extends SortViz {
+            async quickSort(arr) {
+                if (arr.length <= 1) return arr;
+                const pivot = arr[arr.length - 1];
+                let left = [], right = [];
+                for (let i = 0; i < arr.length - 1; i++) {
+                    if (arr[i] < pivot) left.push(arr[i]);
+                    else right.push(arr[i]);
+                }
+                return [...await this.quickSort(left), pivot, ...await this.quickSort(right)];
+            }
+            async fullSort() { this.array = await this.quickSort(this.array); this.original = [...this.array]; this.render(); }
+        }
+
+        // Instances
+        const insertion = new InsertionViz('insertion-array');
+        const selection = new SelectionViz('selection-array');
+        const bubbles = new BubbleViz('bubbles-array');
+        const mergeSort = new MergeViz('merge-array');
+        const quickSort = new QuickViz('quick-array');
+
+        // Données initiales élégantes
+        insertion.setArray([5, 3, 8, 1, 7]);
+        selection.setArray([29, 10, 14, 37, 13]);
+        bubbles.setArray([5, 1, 4, 2, 8]);
+        mergeSort.setArray([38, 27, 43, 3, 9, 82, 10]);
+        quickSort.setArray([8, 3, 7, 1, 5, 9, 2]);
+
+        // GESTION DES ONGLETS
+        const sorts = ['insertion', 'selection', 'bubbles', 'merge', 'quick'];
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = btn.dataset.sort;
+                sorts.forEach(s => document.getElementById(s).classList.remove('active'));
+                document.getElementById(val).classList.add('active');
+                document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn');
+                if (val === 'insertion') btn.classList.add('active-insert');
+                else if (val === 'selection') btn.classList.add('active-select');
+                else if (val === 'bubbles') btn.classList.add('active-bubble');
+                else if (val === 'merge') btn.classList.add('active-merge');
+                else if (val === 'quick') btn.classList.add('active-quick');
+            });
+        });
+
+        // BINDINGS
+        document.getElementById('insertion-insert').onclick = () => { let v = parseInt(document.getElementById('insertion-value').value); if (!isNaN(v)) insertion.insert(v); insertion.resetState(); };
+        document.getElementById('insertion-random').onclick = () => { insertion.randomize(6); insertion.resetState(); };
+        document.getElementById('insertion-reset').onclick = () => { insertion.setArray([5, 3, 8, 1, 7]); insertion.resetState(); };
+        document.getElementById('insertion-step').onclick = () => insertion.step();
+        document.getElementById('insertion-reset-steps').onclick = () => { insertion.setArray(insertion.original); insertion.resetState(); };
+
+        document.getElementById('selection-insert').onclick = () => { let v = parseInt(document.getElementById('selection-value').value); if (!isNaN(v)) selection.insert(v); selection.resetState(); };
+        document.getElementById('selection-random').onclick = () => selection.randomize(5);
+        document.getElementById('selection-reset').onclick = () => selection.setArray([29, 10, 14, 37, 13]);
+        document.getElementById('selection-step').onclick = () => selection.step();
+        document.getElementById('selection-reset-steps').onclick = () => { selection.setArray(selection.original); selection.resetState(); };
+
+        document.getElementById('bubbles-insert').onclick = () => { let v = parseInt(document.getElementById('bubbles-value').value); if (!isNaN(v)) bubbles.insert(v); bubbles.resetState(); };
+        document.getElementById('bubbles-random').onclick = () => bubbles.randomize(5);
+        document.getElementById('bubbles-reset').onclick = () => bubbles.setArray([5, 1, 4, 2, 8]);
+        document.getElementById('bubbles-step').onclick = () => bubbles.step();
+        document.getElementById('bubbles-reset-steps').onclick = () => { bubbles.setArray(bubbles.original); bubbles.resetState(); };
+
+        document.getElementById('merge-insert').onclick = () => { let v = parseInt(document.getElementById('merge-value').value); if (!isNaN(v)) mergeSort.insert(v); };
+        document.getElementById('merge-random').onclick = () => mergeSort.randomize(6);
+        document.getElementById('merge-reset').onclick = () => mergeSort.setArray([38, 27, 43, 3, 9, 82, 10]);
+        document.getElementById('merge-sort-btn').onclick = async () => { await mergeSort.fullSort(); };
+        document.getElementById('merge-reset-steps').onclick = () => mergeSort.setArray(mergeSort.original);
+
+        document.getElementById('quick-insert').onclick = () => { let v = parseInt(document.getElementById('quick-value').value); if (!isNaN(v)) quickSort.insert(v); };
+        document.getElementById('quick-random').onclick = () => quickSort.randomize(6);
+        document.getElementById('quick-reset').onclick = () => quickSort.setArray([8, 3, 7, 1, 5, 9, 2]);
+        document.getElementById('quick-sort-btn').onclick = async () => { await quickSort.fullSort(); };
+        document.getElementById('quick-reset-steps').onclick = () => quickSort.setArray(quickSort.original);
+    </script>
+</body>
+
+</html>
